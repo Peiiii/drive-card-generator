@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🦊 驱动力分析卡片</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      width: 100%;
+    }
+    
+    .input-section {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 16px;
+      resize: vertical;
+      transition: border-color 0.3s;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .card-section {
+      display: none;
+    }
+    
+    .card-section.active {
+      display: block;
+    }
+    
+    .drive-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .card-title {
+      font-size: 32px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .card-subtitle {
+      font-size: 16px;
+      color: #666;
+    }
+    
+    .top-drives {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    
+    .drive-item {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 20px 30px;
+      border-radius: 15px;
+      text-align: center;
+      min-width: 150px;
+      position: relative;
+    }
+    
+    .drive-item.gold {
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      transform: scale(1.1);
+    }
+    
+    .drive-item.silver {
+      background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+    }
+    
+    .drive-item.bronze {
+      background: linear-gradient(135deg, #cd7f32 0%, #e8a87c 100%);
+    }
+    
+    .rank {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .drive-name {
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    
+    .drive-score {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .all-drives {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 30px;
+    }
+    
+    .drive-bar {
+      background: #f0f0f0;
+      border-radius: 10px;
+      padding: 15px;
+      transition: transform 0.2s;
+    }
+    
+    .drive-bar:hover {
+      transform: translateY(-2px);
+    }
+    
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .bar-name {
+      font-size: 14px;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .bar-score {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .bar-track {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    .card-footer {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid #f0f0f0;
+    }
+    
+    .footer-text {
+      font-size: 14px;
+      color: #999;
+      margin-bottom: 15px;
+    }
+    
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 5px;
+      transition: background 0.2s;
+    }
+    
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+    
+    .emoji {
+      font-size: 24px;
+      margin-right: 5px;
+    }
+    
+    @media (max-width: 600px) {
+      .top-drives {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .drive-item {
+        width: 100%;
+        max-width: 300px;
+      }
+      
+      .drive-item.gold {
+        transform: scale(1);
+      }
+      
+      .all-drives {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="input-section">
+      <h1>🦊 驱动力分析卡片</h1>
+      <p class="subtitle">基于 40 种人类核心驱动力模型</p>
+      
+      <textarea id="textInput" placeholder="请输入你想分析的文字内容，比如：
+- 个人简介
+- 日记或反思
+- 目标描述
+- 任何你想分析的文字...
+
+系统会自动识别你的核心驱动力！"></textarea>
+      
+      <button class="btn" onclick="analyzeDrives()">✨ 开始分析</button>
+    </div>
+    
+    <div class="card-section" id="cardSection">
+      <div class="drive-card" id="driveCard">
+        <div class="card-header">
+          <div class="card-title">🎯 核心驱动力分析</div>
+          <div class="card-subtitle" id="analysisDate"></div>
+        </div>
+        
+        <div class="top-drives" id="topDrives">
+          <!-- TOP 3 驱动力将在这里显示 -->
+        </div>
+        
+        <div class="all-drives" id="allDrives">
+          <!-- 全部驱动力将在这里显示 -->
+        </div>
+        
+        <div class="card-footer">
+          <div class="footer-text">
+            🥟 由 BrainBo 驱动力分析器生成
+          </div>
+          <button class="btn-secondary" onclick="downloadCard()">📥 下载卡片</button>
+          <button class="btn-secondary" onclick="newAnalysis()">🔄 新的分析</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+</body>
+</html>
